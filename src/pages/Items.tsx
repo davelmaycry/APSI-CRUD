@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../api/supabaseClient";
 import ItemForm from "../components/ItemForm";
 import ItemList from "../components/ItemList";
 import type { Item } from "../types";
@@ -13,39 +12,43 @@ export default function Items({ onLogout }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
 
-  const fetchItems = async () => {
-    const { data, error } = await supabase.from("items").select("*");
-    console.log("Fetch items:", { data, error });
-    if (data) setItems(data);
+  const fetchItems = () => {
+    const storedItems = localStorage.getItem('items');
+    if (storedItems) {
+      setItems(JSON.parse(storedItems));
+    }
   };
 
   useEffect(() => {
     fetchItems();
   }, []);
 
-  const handleCreateOrUpdate = async (item: Item) => {
+  const handleCreateOrUpdate = (item: Item) => {
     if (editingItem?.id) {
-      const { data, error } = await supabase.from("items").update(item).eq("id", editingItem.id);
-      console.log("Update item:", { data, error });
+      // Update existing item
+      const updatedItems = items.map(i => i.id === editingItem.id ? { ...item, id: editingItem.id } : i);
+      setItems(updatedItems);
+      localStorage.setItem('items', JSON.stringify(updatedItems));
       setEditingItem(null);
     } else {
-      const { data, error } = await supabase.from("items").insert([item]);
-      console.log("Create item:", { data, error });
+      // Create new item
+      const newItem = { ...item, id: Date.now() };
+      const updatedItems = [...items, newItem];
+      setItems(updatedItems);
+      localStorage.setItem('items', JSON.stringify(updatedItems));
     }
-    fetchItems();
   };
 
   const handleEdit = (item: Item) => setEditingItem(item);
 
-  const handleDelete = async (id: number) => {
-    const { data, error } = await supabase.from("items").delete().eq("id", id);
-    console.log("Delete item:", { data, error });
-    fetchItems();
+  const handleDelete = (id: number) => {
+    const updatedItems = items.filter(item => item.id !== id);
+    setItems(updatedItems);
+    localStorage.setItem('items', JSON.stringify(updatedItems));
   };
 
-  const handleLogoutClick = async (e: MouseEvent<HTMLButtonElement>) => {
+  const handleLogoutClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    await supabase.auth.signOut();
     if (onLogout) onLogout();
   };
 

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-import { supabase } from "../api/supabaseClient";
 import type { User } from "../types";
 
 interface Props {
