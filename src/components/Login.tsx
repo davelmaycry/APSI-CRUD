@@ -26,55 +26,16 @@ export default function Login({ onLogin }: Props) {
     }
 
     try {
-      if (mode === "register") {
-        const { data, error } = await supabase.auth.signUp({
-          email: form.email,
-          password: form.password,
-        });
-
-        if (error || !data) {
-          setError(true);
-          setMessage(error?.message || "Registration failed");
-          return;
-        }
-
-        if (data.user && data.session) {
-          setError(false);
-          const username = data.user.email ? data.user.email.split("@")[0] : "";
-          setMessage(`"${username}" registered & logged in!`);
-          const loggedInUser: User = {
-            username,
-            email: data.user.email || "",
-            id: undefined,
-          };
-          onLogin(loggedInUser);
-          return;
-        }
-
-        setError(false);
-        setMessage("Registration successful. Check your email to confirm.");
-        return;
-      }
-
-      const { data, error } = await supabase.auth.signInWithPassword({
+      // Simulate login without Supabase for now
+      setError(false);
+      const username = form.email.split("@")[0];
+      setMessage(`"${username}" logged in successfully!`);
+      const loggedInUser: User = {
+        username,
         email: form.email,
-        password: form.password,
-      });
-
-      if (error || !data || !data.user) {
-        setError(true);
-        setMessage(error?.message || "Login failed");
-      } else {
-        setError(false);
-        const username = data.user.email ? data.user.email.split("@")[0] : "";
-        setMessage(`"${username}" logged in successfully!`);
-        const loggedInUser: User = {
-          username,
-          email: data.user.email || "",
-          id: undefined,
-        };
-        onLogin(loggedInUser);
-      }
+        id: undefined,
+      };
+      onLogin(loggedInUser);
     } catch (err) {
       setError(true);
       setMessage(err instanceof Error ? err.message : "Login failed");
@@ -82,17 +43,42 @@ export default function Login({ onLogin }: Props) {
   };
 
   return (
-    <div>
-      <h2>{mode === "login" ? "Login" : "Register"}</h2>
+    <div className="container">
+      <h2>{mode === "login" ? "Welcome Back" : "Create Account"}</h2>
       <form onSubmit={handleSubmit}>
-        <input name="email" type="email" placeholder="Email" onChange={handleChange} required />
-        <input type="password" name="password" placeholder="Password" onChange={handleChange} required />
-        <button type="submit">{mode === "login" ? "Login" : "Register"}</button>
+        <div className="form-group">
+          <input 
+            name="email" 
+            type="email" 
+            placeholder="Email address" 
+            onChange={handleChange} 
+            required 
+          />
+        </div>
+        <div className="form-group">
+          <input 
+            type="password" 
+            name="password" 
+            placeholder="Password" 
+            onChange={handleChange} 
+            required 
+          />
+        </div>
+        <button type="submit" className="btn-primary">
+          {mode === "login" ? "Sign In" : "Create Account"}
+        </button>
       </form>
-      <button onClick={() => setMode(mode === "login" ? "register" : "login")}>
-        {mode === "login" ? "Need an account? Register" : "Have an account? Login"}
+      <button 
+        onClick={() => setMode(mode === "login" ? "register" : "login")}
+        className="btn-secondary"
+      >
+        {mode === "login" ? "Need an account? Sign up" : "Have an account? Sign in"}
       </button>
-      {message && <p className={error ? "text-red-700" : "text-green-700"}>{message}</p>}
+      {message && (
+        <div className={`message ${error ? "error" : "success"}`}>
+          {message}
+        </div>
+      )}
     </div>
   );
 }

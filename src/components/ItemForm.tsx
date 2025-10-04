@@ -26,10 +26,28 @@ export default function ItemForm({ initialData, onSubmit }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" required />
-      <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description" required />
-      <button type="submit">{initialData ? "Update" : "Create"}</button>
+    <form onSubmit={handleSubmit} className="item-form">
+      <div className="form-row">
+        <div className="form-group">
+          <input 
+            value={name} 
+            onChange={(e) => setName(e.target.value)} 
+            placeholder="Item name" 
+            required 
+          />
+        </div>
+        <div className="form-group">
+          <input 
+            value={description} 
+            onChange={(e) => setDescription(e.target.value)} 
+            placeholder="Description" 
+            required 
+          />
+        </div>
+      </div>
+      <button type="submit" className="btn-primary">
+        {initialData ? "Update Item" : "Add Item"}
+      </button>
     </form>
   );
 }

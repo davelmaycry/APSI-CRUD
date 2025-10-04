@@ -50,9 +50,13 @@ export default function Items({ onLogout }: Props) {
   };
 
   return (
-    <div>
-      <h2>Items CRUD</h2>
-      <button onClick={handleLogoutClick}>Logout</button>
+    <div className="items-container">
+      <div className="items-header">
+        <h2>My Items</h2>
+        <button onClick={handleLogoutClick} className="btn-danger btn-small">
+          Logout
+        </button>
+      </div>
       <ItemForm initialData={editingItem} onSubmit={handleCreateOrUpdate} />
       <ItemList items={items} onEdit={handleEdit} onDelete={handleDelete} />
     </div>
